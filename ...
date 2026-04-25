@@ -1,0 +1,33 @@
+from twofish import Twofish
+from Crypto.Util.Padding import pad, unpad
+from Crypto.Random import get_random_bytes
+
+data = b"Data Security Project (Twofish)"
+key = get_random_bytes(32)
+bs = 16
+
+def encrypt_twofish(key, data):
+    T = Twofish(key)
+    padded_data = pad(data, bs)
+    ciphertext = b""
+    for i in range(0, len(padded_data), bs):
+        ciphertext += T.encrypt(padded_data[i:i+bs])
+    return ciphertext
+
+def decrypt_twofish(key, ciphertext):
+    T = Twofish(key)
+    decrypted_padded_data = b""
+    for i in range(0, len(ciphertext), bs):
+        decrypted_padded_data += T.decrypt(ciphertext[i:i+bs])
+    decrypted_data = unpad(decrypted_padded_data, bs)
+    return decrypted_data
+
+ciphertext = encrypt_twofish(key, data)
+
+print("Twofish Encryption/Decryption Example:")
+print(f"Original Data: {data}")
+print(f"Key (32 bytes): {key.hex()}")
+print(f"Ciphertext: {ciphertext.hex()}")
+
+decrypted_res = decrypt_twofish(key, ciphertext)
+print(f"Decrypted Data: {decrypted_res.decode('utf-8')}")
